@@ -3,7 +3,7 @@
 <!-- GIF -->
 
 <p align="center" style="text-align: justify; margin: 0 50px; font-size: 16px;" >
-    Welcome to my GitHub profile! I am a senior software engineer with a passion for fullstack development. With several years of experience in the field, I have honed my skills in designing and building robust and intuitive applications that meet the needs of both users and businesses. My expertise spans across multiple platforms and technologies, and I am always eager to learn and explore new ways of solving complex problems. Here, you'll find a collection of my personal and professional projects that showcase my skills and experience. Feel free to explore my work and don't hesitate to reach out if you have any questions or collaboration opportunities!
+    Hey, I'm Ferris 👋 I'm a senior full-stack engineer who mostly lives in TypeScript and React. Here you'll find me tinkering on side projects: little games, web apps and whatever new tool has caught my eye. My rule of thumb: <i>if you want to make something fun, have fun making it.</i> Always happy to chat, so feel free to say hi!
 <br>
 <br>
 <div align="center">
