@@ -2,7 +2,7 @@
 
 <!-- GIF -->
 <p align="center">
-  <img width="320" alt="Pixel art of Ferris typing at a desk" src="./profile/avatar.gif"/>
+  <img width="320" alt="Pixel art of Ferris sitting cross-legged with a laptop" src="./profile/avatar-chibi.gif"/>
 </p>
 
 <p align="center" style="text-align: justify; margin: 0 50px; font-size: 16px;" >
