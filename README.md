@@ -1,6 +1,7 @@
-<h1 style="color: #FAFAFA;"> 🐱‍💻 Ferris Armstrong </h1>
+<h1 style="color: #FAFAFA;">Ferris Armstrong</h1>
 
 <!-- GIF -->
+<img width="100%" alt="Anime girl typing fast" src="https://media.giphy.com/media/FjGEQSybauJqM/giphy.gif"/>
 
 <p align="center" style="text-align: justify; margin: 0 50px; font-size: 16px;" >
     Hey, I'm Ferris 👋 I'm a senior full-stack engineer who mostly lives in TypeScript and React. Here you'll find me tinkering on side projects: little games, web apps and whatever new tool has caught my eye. My rule of thumb: <i>if you want to make something fun, have fun making it.</i> Always happy to chat, so feel free to say hi!
@@ -17,10 +18,6 @@
 <!-- Languages and Tools -->
 
 <h2 style="color: #FAFAFA">⚙️ Languages and Tools</h2>
-<div align="center" style="display:block;">
-    <img width="540" alt="Anime girl typing fast" src="https://media.giphy.com/media/FjGEQSybauJqM/giphy.gif"/>
-</div>
-<br>   
 <!-- Icons Resources -->
 <!-- https://devicon.dev/ -->
 <!-- https://cdn.jsdelivr.net/npm/simple-icons@v3/icons/ -->
