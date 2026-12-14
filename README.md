@@ -18,7 +18,7 @@
 
 <h2 style="color: #FAFAFA">⚙️ Languages and Tools</h2>
 <div align="center" style="display:block;">
-    <img width="300px" alt="Anime girl typing fast" src="https://media.giphy.com/media/FjGEQSybauJqM/giphy.gif"/>
+    <img width="540" alt="Anime girl typing fast" src="https://media.giphy.com/media/FjGEQSybauJqM/giphy.gif"/>
 </div>
 <br>   
 <!-- Icons Resources -->
