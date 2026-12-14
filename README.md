@@ -34,8 +34,14 @@
   <a href="https://astro.build/" target="_blank" rel="noreferrer">
       <img alt="Astro" height="50px" style="padding-right:10px;" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/astro/astro-original.svg"/>
   </a>
+  <a href="https://svelte.dev/" target="_blank" rel="noreferrer">
+      <img alt="Svelte" height="50px" style="padding-right:10px;" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/svelte/svelte-original.svg"/>
+  </a>
   <a href="https://expo.dev/" target="_blank" rel="noreferrer">
       <img alt="Expo" height="50px" style="padding-right:10px;" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/expo/expo-original.svg"/>
+  </a>
+  <a href="https://www.electronjs.org/" target="_blank" rel="noreferrer">
+      <img alt="Electron" height="50px" style="padding-right:10px;" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/electron/electron-original.svg"/>
   </a>
   <a href="https://nodejs.org/" target="_blank" rel="noreferrer">
       <img alt="Node.js" height="50px" style="padding-right:10px;" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg"/>
@@ -48,6 +54,15 @@
   </a>
   <a href="https://vite.dev/" target="_blank" rel="noreferrer">
       <img alt="Vite" height="50px" style="padding-right:10px;" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitejs/vitejs-original.svg"/>
+  </a>
+  <a href="https://storybook.js.org/" target="_blank" rel="noreferrer">
+      <img alt="Storybook" height="50px" style="padding-right:10px;" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/storybook/storybook-original.svg"/>
+  </a>
+  <a href="https://vitest.dev/" target="_blank" rel="noreferrer">
+      <img alt="Vitest" height="50px" style="padding-right:10px;" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitest/vitest-original.svg"/>
+  </a>
+  <a href="https://playwright.dev/" target="_blank" rel="noreferrer">
+      <img alt="Playwright" height="50px" style="padding-right:10px;" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/playwright/playwright-original.svg"/>
   </a>
   <a href="https://vercel.com/" target="_blank" rel="noreferrer">
       <img alt="Vercel" height="50px" style="padding-right:10px;" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vercel/vercel-original.svg"/>
