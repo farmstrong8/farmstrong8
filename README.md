@@ -79,18 +79,18 @@
 
 <!-- Begin Stats Cards -->
 <!-- Resources:  -->
-<!-- Github & Languages Stats: https://github.com/anuraghazra/github-readme-stats -->
+<!-- Github & Languages Stats: generated daily by .github/workflows/update-readme-cards.yml -->
+<!--   (https://github.com/stats-organization/github-readme-stats-action); edit card options there. -->
 <!-- Streak Stats: https://github.com/denvercoder1/github-readme-streak-stats -->
-<!-- Change the value after ?username= to your GitHub username. -->
 <div class="stats" align="center">
 
-![Ferris Armstrong's GitHub Stats](https://github-readme-stats.vercel.app/api?username=farmstrong8&hide=stars&count_private=true&show_icons=true&theme=swift&border_radius=20&card_width=800)
+![Ferris Armstrong's GitHub Stats](./profile/stats.svg)
 
 ![GitHub Streak](https://streak-stats.demolab.com?user=farmstrong8&count_private=true&theme=swift&border_radius=20&card_width=800)
 
 <!-- compact programming languages layout -->
 
-![Most Used Languages](https://github-readme-stats.vercel.app/api/top-langs/?username=farmstrong8&hide_progress=true&show_icons=true&theme=swift&border_radius=20&card_width=800)
+![Most Used Languages](./profile/top-langs.svg)
 
 </div>
 <!--  End Stats Cards -->
