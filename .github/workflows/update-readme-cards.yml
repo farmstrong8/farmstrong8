@@ -18,6 +18,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Get current year
+        id: date
+        run: echo "year=$(date -u +%Y)" >> "$GITHUB_OUTPUT"
+
       # STATS_TOKEN: classic PAT with `repo` and `read:user` scopes, so private
       # contributions and private-repo languages are counted. Falls back to the
       # workflow's GITHUB_TOKEN (public data only) when the secret is missing.
@@ -25,7 +29,7 @@ jobs:
         uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
         with:
           card: stats
-          options: username=${{ github.repository_owner }}&hide=stars&show_icons=true&theme=swift&border_radius=20&card_width=800
+          options: username=${{ github.repository_owner }}&hide=stars,issues,contribs&commits_year=${{ steps.date.outputs.year }}&show=reviews,prs_merged&show_icons=true&theme=swift&border_radius=20&card_width=800
           path: profile/stats.svg
           token: ${{ secrets.STATS_TOKEN }}
           fail_on_error: true
