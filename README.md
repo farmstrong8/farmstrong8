@@ -82,11 +82,13 @@
 <!-- Stats & Languages: generated daily by .github/workflows/update-readme-cards.yml -->
 <!--   (stats card: .github/scripts/stats-card.mjs; languages: github-readme-stats-action). -->
 <!-- Streak Stats: https://github.com/denvercoder1/github-readme-streak-stats -->
+<!-- 16px gaps (at GitHub's 846px README width), since GitHub strips CSS margins: -->
+<!--   horizontal: the 1.9%-wide transparent spacer.svg between the cards. The second row is kept on one line, -->
+<!--   because whitespace between the images would widen the gap. -->
+<!--   vertical: spacer.svg is 11px taller than the cards (ratio set in the SVG), which pushes them 11px down -->
+<!--   on top of the ~5px line descender under the stats card. Update the SVG if the card sizes change. -->
 <p align="center">
-  <img width="100%" alt="Ferris Armstrong's GitHub Stats" src="./profile/stats.svg"/>
-</p>
-<p align="center">
-  <!-- Kept on one line: whitespace between the images would widen the 16px gap (1.9% of the 846px README). -->
-  <img width="49.05%" alt="Most Used Languages" src="./profile/top-langs.svg"/><img width="1.9%" height="1" alt="" src="./profile/spacer.svg"/><img width="49.05%" alt="GitHub Streak" src="https://streak-stats.demolab.com?user=farmstrong8&count_private=true&theme=swift&border_radius=20&card_width=412&card_height=170"/>
+  <img width="100%" alt="Ferris Armstrong's GitHub Stats" src="./profile/stats.svg"/><br/>
+  <img width="49.05%" alt="Most Used Languages" src="./profile/top-langs.svg"/><img width="1.9%" alt="" src="./profile/spacer.svg"/><img width="49.05%" alt="GitHub Streak" src="https://streak-stats.demolab.com?user=farmstrong8&count_private=true&theme=swift&border_radius=20&card_width=412&card_height=170"/>
 </p>
 <!--  End Stats Cards -->
