@@ -79,18 +79,14 @@
 
 <!-- Begin Stats Cards -->
 <!-- Resources:  -->
-<!-- Github & Languages Stats: generated daily by .github/workflows/update-readme-cards.yml -->
-<!--   (https://github.com/stats-organization/github-readme-stats-action); edit card options there. -->
+<!-- Stats & Languages: generated daily by .github/workflows/update-readme-cards.yml -->
+<!--   (stats card: .github/scripts/stats-card.mjs; languages: github-readme-stats-action). -->
 <!-- Streak Stats: https://github.com/denvercoder1/github-readme-streak-stats -->
-<div class="stats" align="center">
-
-![Ferris Armstrong's GitHub Stats](./profile/stats.svg)
-
-![GitHub Streak](https://streak-stats.demolab.com?user=farmstrong8&count_private=true&theme=swift&border_radius=20&card_width=800)
-
-<!-- compact programming languages layout -->
-
-![Most Used Languages](./profile/top-langs.svg)
-
-</div>
+<p align="center">
+  <img width="100%" alt="Ferris Armstrong's GitHub Stats" src="./profile/stats.svg"/>
+</p>
+<p align="center">
+  <img width="49%" alt="Most Used Languages" src="./profile/top-langs.svg"/>
+  <img width="49%" alt="GitHub Streak" src="https://streak-stats.demolab.com?user=farmstrong8&count_private=true&theme=swift&border_radius=20&card_width=412&card_height=170"/>
+</p>
 <!--  End Stats Cards -->
