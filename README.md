@@ -86,7 +86,7 @@
   <img width="100%" alt="Ferris Armstrong's GitHub Stats" src="./profile/stats.svg"/>
 </p>
 <p align="center">
-  <img width="49%" alt="Most Used Languages" src="./profile/top-langs.svg"/>
-  <img width="49%" alt="GitHub Streak" src="https://streak-stats.demolab.com?user=farmstrong8&count_private=true&theme=swift&border_radius=20&card_width=412&card_height=170"/>
+  <!-- Kept on one line: whitespace between the images would widen the 16px gap (1.9% of the 846px README). -->
+  <img width="49.05%" alt="Most Used Languages" src="./profile/top-langs.svg"/><img width="1.9%" height="1" alt="" src="./profile/spacer.svg"/><img width="49.05%" alt="GitHub Streak" src="https://streak-stats.demolab.com?user=farmstrong8&count_private=true&theme=swift&border_radius=20&card_width=412&card_height=170"/>
 </p>
 <!--  End Stats Cards -->
