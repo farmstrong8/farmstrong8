@@ -1,4 +1,5 @@
-// Generates profile/stats.svg: a two-column "Past year | Lifetime" stats card.
+// Generates profile/stats.svg: a stats card with a "Last 30 days" sparkline
+// and "Past year" and "Lifetime" columns.
 //
 // Usage: GITHUB_TOKEN=... node .github/scripts/stats-card.mjs <login> <output.svg>
 //
@@ -34,10 +35,23 @@ const LAYOUT = {
   titleY: 35,
   headerY: 72,
   firstRowY: 102,
-  rowHeight: 30,
+  rowHeight: 32,
   pastYearX: 610,
   lifetimeX: 765,
   bottomPadding: 22,
+};
+
+// "Last 30 days" sparkline: one bar per complete UTC day, ending yesterday
+// (the workflow runs early in the UTC day, so today would always look empty).
+const SPARKLINE = {
+  days: 30,
+  x: 262,
+  barWidth: 5,
+  barGap: 3,
+  maxBarHeight: 20,
+  minBarHeight: 3,
+  emptyBarHeight: 2,
+  baselineY: 3,
 };
 
 async function main() {
@@ -52,14 +66,27 @@ async function main() {
 
   const profile = await fetchProfile(graphql, login, yearAgo, now);
   const lifetime = await fetchLifetime(graphql, login, profile.contributionYears, now);
+  const daily = await fetchDaily(graphql, login, sparklineDays(now));
 
   const stats = {
     name: profile.name,
     rows: [
-      { icon: "commits", label: "Commits", pastYear: profile.pastYear.commits, lifetime: lifetime.commits },
-      { icon: "prs", label: "Pull requests opened", ...profile.prsOpened },
-      { icon: "merged", label: "Pull requests merged", ...profile.prsMerged },
-      { icon: "reviews", label: "Code reviews", pastYear: profile.pastYear.reviews, lifetime: lifetime.reviews },
+      {
+        icon: "commits",
+        label: "Commits",
+        daily: daily.commits,
+        pastYear: profile.pastYear.commits,
+        lifetime: lifetime.commits,
+      },
+      { icon: "prs", label: "Pull requests opened", daily: daily.prsOpened, ...profile.prsOpened },
+      { icon: "merged", label: "Pull requests merged", daily: daily.prsMerged, ...profile.prsMerged },
+      {
+        icon: "reviews",
+        label: "Code reviews",
+        daily: daily.reviews,
+        pastYear: profile.pastYear.reviews,
+        lifetime: lifetime.reviews,
+      },
     ],
   };
 
@@ -146,6 +173,125 @@ function yearCollectionField(year, now) {
   }`;
 }
 
+// Per-day counts for the sparkline, from the same sources as the totals:
+// commits and reviews from contributions, pull requests from search.
+async function fetchDaily(graphql, login, days) {
+  const from = `${days[0]}T00:00:00Z`;
+  const to = `${days[days.length - 1]}T23:59:59Z`;
+  const range = `${days[0]}..${days[days.length - 1]}`;
+
+  const [commits, reviews, opened, merged] = await Promise.all([
+    fetchCommitDays(graphql, login, from, to),
+    fetchReviewDays(graphql, login, from, to),
+    fetchPullRequestDates(graphql, `is:pr author:${login} created:${range}`, "createdAt"),
+    fetchPullRequestDates(graphql, `is:pr is:merged author:${login} merged:${range}`, "mergedAt"),
+  ]);
+
+  return {
+    commits: countByDay(days, commits),
+    reviews: countByDay(days, reviews),
+    prsOpened: countByDay(days, opened.map(toSingleEntry)),
+    prsMerged: countByDay(days, merged.map(toSingleEntry)),
+  };
+}
+
+// One node per repository per day, so a 30-day window never needs a second page.
+async function fetchCommitDays(graphql, login, from, to) {
+  const query = `
+    query ($login: String!, $from: DateTime!, $to: DateTime!) {
+      user(login: $login) {
+        contributionsCollection(from: $from, to: $to) {
+          commitContributionsByRepository(maxRepositories: 100) {
+            contributions(first: 100) { nodes { occurredAt commitCount } }
+          }
+        }
+      }
+    }`;
+  const data = await graphql(query, { login, from, to });
+  const repositories = data.user.contributionsCollection.commitContributionsByRepository;
+  return repositories.flatMap(repositoryCommitEntries);
+}
+
+function repositoryCommitEntries(repository) {
+  return repository.contributions.nodes.map(toCommitEntry);
+}
+
+function toCommitEntry(node) {
+  return { date: node.occurredAt, count: node.commitCount };
+}
+
+async function fetchReviewDays(graphql, login, from, to) {
+  const query = `
+    query ($login: String!, $from: DateTime!, $to: DateTime!, $after: String) {
+      user(login: $login) {
+        contributionsCollection(from: $from, to: $to) {
+          pullRequestReviewContributions(first: 100, after: $after) {
+            pageInfo { hasNextPage endCursor }
+            nodes { occurredAt }
+          }
+        }
+      }
+    }`;
+  const nodes = await collectPages(async (after) => {
+    const data = await graphql(query, { login, from, to, after });
+    return data.user.contributionsCollection.pullRequestReviewContributions;
+  });
+  return nodes.map(toReviewEntry);
+}
+
+function toReviewEntry(node) {
+  return { date: node.occurredAt, count: 1 };
+}
+
+async function fetchPullRequestDates(graphql, searchQuery, dateField) {
+  const query = `
+    query ($searchQuery: String!, $after: String) {
+      search(query: $searchQuery, type: ISSUE, first: 100, after: $after) {
+        pageInfo { hasNextPage endCursor }
+        nodes { ... on PullRequest { ${dateField} } }
+      }
+    }`;
+  const nodes = await collectPages(async (after) => {
+    const data = await graphql(query, { searchQuery, after });
+    return data.search;
+  });
+  return nodes.map((node) => node[dateField]);
+}
+
+async function collectPages(fetchPage) {
+  const nodes = [];
+  let after = null;
+  for (;;) {
+    const page = await fetchPage(after);
+    nodes.push(...page.nodes);
+    if (!page.pageInfo.hasNextPage) return nodes;
+    after = page.pageInfo.endCursor;
+  }
+}
+
+function toSingleEntry(date) {
+  return { date, count: 1 };
+}
+
+function countByDay(days, entries) {
+  const counts = new Map(days.map((day) => [day, 0]));
+  for (const entry of entries) {
+    const day = entry.date.slice(0, 10);
+    if (counts.has(day)) counts.set(day, counts.get(day) + entry.count);
+  }
+  return days.map((day) => counts.get(day));
+}
+
+// The last SPARKLINE.days complete UTC days, oldest first, as "YYYY-MM-DD".
+function sparklineDays(now) {
+  const startOfToday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const dayMs = 24 * 60 * 60 * 1000;
+  return Array.from({ length: SPARKLINE.days }, (_, index) => {
+    const daysAgo = SPARKLINE.days - index;
+    return toDateString(new Date(startOfToday - daysAgo * dayMs));
+  });
+}
+
 function toCounts(collection) {
   return {
     commits: collection.totalCommitContributions,
@@ -171,7 +317,7 @@ function toDateString(date) {
 }
 
 function toTableRow(row) {
-  return { stat: row.label, pastYear: row.pastYear, lifetime: row.lifetime };
+  return { stat: row.label, last30Days: row.daily.reduce(sum, 0), pastYear: row.pastYear, lifetime: row.lifetime };
 }
 
 function formatNumber(value) {
@@ -180,6 +326,27 @@ function formatNumber(value) {
 
 function escapeXml(text) {
   return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+}
+
+// Each row is scaled to its own busiest day, so quieter stats still show their
+// shape. A square-root scale keeps one huge day from flattening the rest.
+function barHeight(count, busiestDay) {
+  if (count === 0) return SPARKLINE.emptyBarHeight;
+  const scaled = Math.sqrt(count / busiestDay) * SPARKLINE.maxBarHeight;
+  return Math.max(SPARKLINE.minBarHeight, Math.round(scaled));
+}
+
+function renderSparkline(daily) {
+  const busiestDay = Math.max(...daily);
+  const step = SPARKLINE.barWidth + SPARKLINE.barGap;
+  const left = SPARKLINE.x - LAYOUT.paddingX;
+  return daily
+    .map((count, index) => {
+      const height = barHeight(count, busiestDay);
+      const barClass = count === 0 ? "bar empty" : "bar";
+      return `<rect class="${barClass}" x="${left + index * step}" y="${SPARKLINE.baselineY - height}" width="${SPARKLINE.barWidth}" height="${height}" rx="1"/>`;
+    })
+    .join("");
 }
 
 function renderRow(row, index) {
@@ -191,6 +358,7 @@ function renderRow(row, index) {
         <path fill-rule="evenodd" d="${ICONS[row.icon]}"/>
       </svg>
       <text class="label" x="25" y="0">${escapeXml(row.label)}</text>
+      ${renderSparkline(row.daily)}
       <text class="value" x="${LAYOUT.pastYearX - LAYOUT.paddingX}" y="0">${formatNumber(row.pastYear)}</text>
       <text class="value" x="${LAYOUT.lifetimeX - LAYOUT.paddingX}" y="0">${formatNumber(row.lifetime)}</text>
     </g>`;
@@ -198,8 +366,17 @@ function renderRow(row, index) {
 
 function renderDescription(rows) {
   return rows
-    .map((row) => `${row.label}: ${formatNumber(row.pastYear)} past year, ${formatNumber(row.lifetime)} lifetime`)
+    .map(describeRow)
     .join("; ");
+}
+
+function describeRow(row) {
+  const lastThirtyDays = row.daily.reduce(sum, 0);
+  return `${row.label}: ${formatNumber(lastThirtyDays)} last 30 days, ${formatNumber(row.pastYear)} past year, ${formatNumber(row.lifetime)} lifetime`;
+}
+
+function sum(total, value) {
+  return total + value;
 }
 
 function renderCard({ name, rows }) {
@@ -216,7 +393,10 @@ function renderCard({ name, rows }) {
     .column { font: 600 12px 'Segoe UI', Ubuntu, Sans-Serif; fill: ${THEME.text}; opacity: 0.55; text-anchor: end; letter-spacing: 0.06em; text-transform: uppercase; }
     .label { font: 600 14px 'Segoe UI', Ubuntu, "Helvetica Neue", Sans-Serif; fill: ${THEME.text}; }
     .value { font: 700 15px 'Segoe UI', Ubuntu, "Helvetica Neue", Sans-Serif; fill: ${THEME.text}; text-anchor: end; font-variant-numeric: tabular-nums; }
+    .column-start { text-anchor: start; }
     .icon { fill: ${THEME.icon}; }
+    .bar { fill: ${THEME.icon}; opacity: 0.85; }
+    .bar.empty { fill: ${THEME.text}; opacity: 0.12; }
     .divider { stroke: ${THEME.text}; stroke-opacity: 0.1; }
     .row { opacity: 0; animation: fadeIn 0.3s ease-in-out forwards; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -227,6 +407,7 @@ function renderCard({ name, rows }) {
   </style>
   <rect x="0.5" y="0.5" rx="20" width="${LAYOUT.width - 1}" height="${height - 1}" fill="${THEME.background}" stroke="${THEME.border}"/>
   <text class="header" x="${LAYOUT.paddingX}" y="${LAYOUT.titleY}">${escapeXml(title)}</text>
+  <text class="column column-start" x="${SPARKLINE.x}" y="${LAYOUT.headerY}">Last 30 days</text>
   <text class="column" x="${LAYOUT.pastYearX}" y="${LAYOUT.headerY}">Past year</text>
   <text class="column" x="${LAYOUT.lifetimeX}" y="${LAYOUT.headerY}">Lifetime</text>
   <line class="divider" x1="${LAYOUT.paddingX}" x2="${LAYOUT.width - LAYOUT.paddingX}" y1="${dividerY}" y2="${dividerY}"/>
